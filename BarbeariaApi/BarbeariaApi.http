@@ -1,0 +1,301 @@
+@api = http://localhost:5000
+
+### Raiz da API (200)
+GET {{api}}/
+
+### =====================================================
+### BARBEARIAS
+### =====================================================
+
+### Listar todas as barbearias (200)
+GET {{api}}/barbearias
+
+### Filtrar barbearias por cidade (200)
+GET {{api}}/barbearias?cidade=Pinhalzinho
+
+### Buscar barbearia por ID (200)
+GET {{api}}/barbearias/1
+
+### Buscar barbearia inexistente (404)
+GET {{api}}/barbearias/999
+
+### Consultar endereço (composição 1:1) da barbearia 1 (200)
+GET {{api}}/barbearias/1/endereco
+
+### Consultar serviços da barbearia 1 (200)
+GET {{api}}/barbearias/1/servicos
+
+### Consultar barbeiros da barbearia 1 (200)
+GET {{api}}/barbearias/1/barbeiros
+
+### Criar nova barbearia com endereço e serviço inicial (201 + Location)
+POST {{api}}/barbearias
+Content-Type: application/json
+
+{
+  "nome": "Barbearia Estilo Fino",
+  "telefone": "(49) 3366-3030",
+  "endereco": {
+    "rua": "Rua Sete de Setembro",
+    "numero": 880,
+    "cidade": "Maravilha"
+  },
+  "servicos": [
+    {
+      "nome": "Corte Social",
+      "duracaoMinutos": 35,
+      "precoTabela": 40.0
+    }
+  ]
+}
+
+### Erro de validação ao criar barbearia sem endereço (400)
+POST {{api}}/barbearias
+Content-Type: application/json
+
+{
+  "nome": "Barbearia Sem Endereço",
+  "telefone": "(49) 3366-0000"
+}
+
+### Atualizar barbearia 3 (200)
+PUT {{api}}/barbearias/3
+Content-Type: application/json
+
+{
+  "nome": "Barbearia Estilo Fino Premium",
+  "telefone": "(49) 3366-3099",
+  "endereco": {
+    "rua": "Rua Sete de Setembro",
+    "numero": 900,
+    "cidade": "Maravilha"
+  }
+}
+
+### Atualizar somente endereço da barbearia 1 (200)
+PUT {{api}}/barbearias/1/endereco
+Content-Type: application/json
+
+{
+  "rua": "Av. Brasil",
+  "numero": 455,
+  "cidade": "Pinhalzinho"
+}
+
+### Remover barbearia 3 sem agendamentos vinculados (204)
+DELETE {{api}}/barbearias/3
+
+### =====================================================
+### BARBEIROS
+### =====================================================
+
+### Listar barbeiros (200)
+GET {{api}}/barbeiros
+
+### Filtrar barbeiros por especialidade (200)
+GET {{api}}/barbeiros?especialidade=Degradê
+
+### Criar barbeiro (201)
+POST {{api}}/barbeiros
+Content-Type: application/json
+
+{
+  "barbeariaId": 1,
+  "nome": "Eduardo Martins",
+  "telefone": "(49) 99944-4444",
+  "especialidades": "Corte Tesoura, Barba"
+}
+
+### Atualizar barbeiro 4 (200)
+PUT {{api}}/barbeiros/4
+Content-Type: application/json
+
+{
+  "barbeariaId": 2,
+  "nome": "Eduardo Martins",
+  "telefone": "(49) 99944-4444",
+  "especialidades": "Corte Tesoura, Pigmentar Barba"
+}
+
+### Remover barbeiro 4 sem agendamentos (204)
+DELETE {{api}}/barbeiros/4
+
+### Erro ao tentar remover barbeiro 1 que possui agendamentos (409)
+DELETE {{api}}/barbeiros/1
+
+### =====================================================
+### SERVIÇOS
+### =====================================================
+
+### Listar serviços (200)
+GET {{api}}/servicos
+
+### Criar serviço na barbearia 1 (201)
+POST {{api}}/servicos
+Content-Type: application/json
+
+{
+  "barbeariaId": 1,
+  "nome": "Pigmentação de Barba",
+  "duracaoMinutos": 25,
+  "precoTabela": 30.0
+}
+
+### Atualizar serviço 6 (200)
+PUT {{api}}/servicos/6
+Content-Type: application/json
+
+{
+  "barbeariaId": 1,
+  "nome": "Pigmentação Premium",
+  "duracaoMinutos": 30,
+  "precoTabela": 35.0
+}
+
+### Remover serviço 6 (204)
+DELETE {{api}}/servicos/6
+
+### =====================================================
+### CLIENTES
+### =====================================================
+
+### Listar clientes (200)
+GET {{api}}/clientes
+
+### Criar cliente (201)
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nome": "Thiago Oliveira",
+  "telefone": "(49) 98804-0404"
+}
+
+### Erro de conflito ao cadastrar cliente com telefone duplicado (409)
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nome": "Outro Cliente",
+  "telefone": "(49) 98804-0404"
+}
+
+### Atualizar cliente 4 (200)
+PUT {{api}}/clientes/4
+Content-Type: application/json
+
+{
+  "nome": "Thiago Oliveira Silva",
+  "telefone": "(49) 98804-0405"
+}
+
+### Listar agendamentos do cliente 1 (200)
+GET {{api}}/clientes/1/agendamentos
+
+### Remover cliente 4 sem agendamentos (204)
+DELETE {{api}}/clientes/4
+
+### =====================================================
+### AGENDAMENTOS E AVALIAÇÕES
+### =====================================================
+
+### Listar todos os agendamentos (200)
+GET {{api}}/agendamentos
+
+### Filtrar agendamentos por status (200)
+GET {{api}}/agendamentos?status=Agendado
+
+### Buscar agendamento 1 (200)
+GET {{api}}/agendamentos/1
+
+### Criar novo agendamento com preço cobrado personalizado (201)
+POST {{api}}/agendamentos
+Content-Type: application/json
+
+{
+  "clienteId": 3,
+  "barbeiroId": 2,
+  "dataHora": "2026-11-28T10:00:00",
+  "status": "Agendado",
+  "servicos": [
+    {
+      "servicoId": 1,
+      "precoCobrado": 40.0
+    },
+    {
+      "servicoId": 3
+    }
+  ]
+}
+
+### Erro: conflito de horário para o mesmo barbeiro (409)
+POST {{api}}/agendamentos
+Content-Type: application/json
+
+{
+  "clienteId": 2,
+  "barbeiroId": 2,
+  "dataHora": "2026-11-28T10:00:00",
+  "status": "Agendado",
+  "servicos": [
+    {
+      "servicoId": 1
+    }
+  ]
+}
+
+### Erro: agendamento sem nenhum serviço (400)
+POST {{api}}/agendamentos
+Content-Type: application/json
+
+{
+  "clienteId": 3,
+  "barbeiroId": 2,
+  "dataHora": "2026-11-28T11:00:00",
+  "status": "Agendado",
+  "servicos": []
+}
+
+### Atualizar agendamento 3 para Concluido (200)
+PUT {{api}}/agendamentos/3
+Content-Type: application/json
+
+{
+  "clienteId": 3,
+  "barbeiroId": 2,
+  "dataHora": "2026-11-28T10:00:00",
+  "status": "Concluido",
+  "servicos": [
+    {
+      "servicoId": 1,
+      "precoCobrado": 45.0
+    }
+  ]
+}
+
+### Criar avaliação para o agendamento 3 (201)
+POST {{api}}/agendamentos/3/avaliacao
+Content-Type: application/json
+
+{
+  "nota": 5,
+  "comentario": "Corte rápido e muito bem feito!"
+}
+
+### Consultar avaliação do agendamento 3 (200)
+GET {{api}}/agendamentos/3/avaliacao
+
+### Atualizar avaliação do agendamento 3 (200)
+PUT {{api}}/agendamentos/3/avaliacao
+Content-Type: application/json
+
+{
+  "nota": 4,
+  "comentario": "Muito bom, recomendo!"
+}
+
+### Remover avaliação do agendamento 3 (204)
+DELETE {{api}}/agendamentos/3/avaliacao
+
+### Remover agendamento 3 (204)
+DELETE {{api}}/agendamentos/3

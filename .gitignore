@@ -1,0 +1,25 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+artifacts/
+
+# Rider / VS Code / macOS / Windows
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+
+# Materiais da aula e entrega acadêmica local (não enviar ao GitHub)
+aula_professor/
+*.pdf
+*.docx
