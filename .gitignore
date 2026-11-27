@@ -19,7 +19,6 @@ Thumbs.db
 *.log
 *.tmp
 
-# Materiais da aula e entrega acadêmica local (não enviar ao GitHub)
+# Materiais da aula e rascunhos locais (não enviar ao GitHub)
 aula_professor/
-*.pdf
 *.docx
