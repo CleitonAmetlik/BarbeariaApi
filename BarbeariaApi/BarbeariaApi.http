@@ -228,14 +228,14 @@ Content-Type: application/json
   ]
 }
 
-### Erro: conflito de horário para o mesmo barbeiro (409)
+### Erro: conflito de horário no meio da duração de outro agendamento (10:00 + 55 min = até 10:55) (409)
 POST {{api}}/agendamentos
 Content-Type: application/json
 
 {
   "clienteId": 2,
   "barbeiroId": 2,
-  "dataHora": "2026-11-28T10:00:00",
+  "dataHora": "2026-11-28T10:20:00",
   "status": "Agendado",
   "servicos": [
     {
@@ -243,6 +243,25 @@ Content-Type: application/json
     }
   ]
 }
+
+### Sucesso: agendamento logo após o término do anterior (10:55) sem sobreposição (201)
+POST {{api}}/agendamentos
+Content-Type: application/json
+
+{
+  "clienteId": 2,
+  "barbeiroId": 2,
+  "dataHora": "2026-11-28T10:55:00",
+  "status": "Agendado",
+  "servicos": [
+    {
+      "servicoId": 1
+    }
+  ]
+}
+
+### Remover agendamento 4 criado no teste de encaixe (204)
+DELETE {{api}}/agendamentos/4
 
 ### Erro: agendamento sem nenhum serviço (400)
 POST {{api}}/agendamentos

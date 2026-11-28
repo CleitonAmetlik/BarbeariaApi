@@ -195,6 +195,9 @@ public class AgendamentosController(BarbeariaMockContext context) : ControllerBa
         if (barbeiro is null)
             return (BadRequest(new ApiMensagemDto("Barbeiro informado não existe.")), null);
 
+        if (dados.DataHora == default)
+            return (BadRequest(new ApiMensagemDto("DataHora é obrigatória.")), null);
+
         if (dados.Servicos is null || dados.Servicos.Count == 0)
             return (BadRequest(new ApiMensagemDto("O agendamento deve conter pelo menos um serviço.")), null);
 
@@ -205,26 +208,13 @@ public class AgendamentosController(BarbeariaMockContext context) : ControllerBa
                 $"Status inválido. Valores permitidos: {string.Join(", ", Agendamento.StatusPermitidos)}.")), null);
         }
 
-        if (!string.Equals(statusNormalizado, "Cancelado", StringComparison.OrdinalIgnoreCase))
-        {
-            var conflitoHorario = context.Agendamentos.ListarTodos().Any(a =>
-                a.Id != agendamentoIdAtual &&
-                a.BarbeiroId == dados.BarbeiroId &&
-                a.DataHora == dados.DataHora &&
-                !string.Equals(a.Status, "Cancelado", StringComparison.OrdinalIgnoreCase));
-
-            if (conflitoHorario)
-            {
-                return (Conflict(new ApiMensagemDto(
-                    "O barbeiro já possui outro agendamento ativo neste mesmo horário.")), null);
-            }
-        }
-
+        var todosServicos = context.Servicos.ListarTodos().ToDictionary(s => s.Id);
         var servicosAgendados = new List<ServicoAgendado>();
+        var duracaoTotalNovaMinutos = 0;
+
         foreach (var item in dados.Servicos)
         {
-            var servico = context.Servicos.ObterPorId(item.ServicoId);
-            if (servico is null)
+            if (!todosServicos.TryGetValue(item.ServicoId, out var servico))
                 return (BadRequest(new ApiMensagemDto($"Serviço {item.ServicoId} não encontrado.")), null);
 
             if (barbeiro.BarbeariaId.HasValue && servico.BarbeariaId != barbeiro.BarbeariaId.Value)
@@ -237,7 +227,37 @@ public class AgendamentosController(BarbeariaMockContext context) : ControllerBa
             if (precoCobrado <= 0)
                 return (BadRequest(new ApiMensagemDto("Preço cobrado deve ser maior que zero.")), null);
 
+            duracaoTotalNovaMinutos += servico.DuracaoMinutos;
             servicosAgendados.Add(new ServicoAgendado(servico.Id, precoCobrado));
+        }
+
+        if (!string.Equals(statusNormalizado, "Cancelado", StringComparison.OrdinalIgnoreCase))
+        {
+            var inicioNovo = dados.DataHora;
+            var fimNovo = inicioNovo.AddMinutes(duracaoTotalNovaMinutos);
+
+            var agendamentoConflitante = context.Agendamentos.ListarTodos().FirstOrDefault(a =>
+            {
+                if (a.Id == agendamentoIdAtual || a.BarbeiroId != dados.BarbeiroId)
+                    return false;
+                if (string.Equals(a.Status, "Cancelado", StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                var duracaoExistente = DtoMapper.CalcularDuracaoTotalMinutos(a, todosServicos);
+                var inicioExistente = a.DataHora;
+                var fimExistente = inicioExistente.AddMinutes(duracaoExistente);
+
+                // Sobreposição de intervalos semiabertos [inicio, fim): permite encaixe exato no horário de término
+                return inicioNovo < fimExistente && fimNovo > inicioExistente;
+            });
+
+            if (agendamentoConflitante is not null)
+            {
+                var duracaoExistente = DtoMapper.CalcularDuracaoTotalMinutos(agendamentoConflitante, todosServicos);
+                var fimExistente = agendamentoConflitante.DataHora.AddMinutes(duracaoExistente);
+                return (Conflict(new ApiMensagemDto(
+                    $"O barbeiro já possui outro agendamento ativo entre {agendamentoConflitante.DataHora:dd/MM/yyyy HH:mm} e {fimExistente:HH:mm}.")), null);
+            }
         }
 
         return (null, servicosAgendados);

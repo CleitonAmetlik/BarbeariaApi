@@ -46,6 +46,7 @@ public record AgendamentoRequestDto(
 public record ServicoAgendadoResponseDto(
     int ServicoId,
     string NomeServico,
+    int DuracaoMinutos,
     double PrecoTabela,
     double PrecoCobrado);
 
@@ -56,6 +57,8 @@ public record AgendamentoResponseDto(
     int BarbeiroId,
     string NomeBarbeiro,
     DateTime DataHora,
+    DateTime DataHoraFim,
+    int DuracaoTotalMinutos,
     string Status,
     double ValorTotal,
     IReadOnlyCollection<ServicoAgendadoResponseDto> Servicos,
